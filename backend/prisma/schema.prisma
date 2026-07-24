@@ -1,0 +1,356 @@
+// Welfare Management System - Prisma Schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// ======================================================
+// ENUMS
+// ======================================================
+
+enum UserStatus {
+  PENDING
+  ACTIVE
+  DISABLED
+  LOCKED
+  ANONYMIZED
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+  EXPIRED
+}
+
+enum ApprovalDecision {
+  APPROVED
+  REJECTED
+}
+
+enum ApprovalType {
+  USER_REGISTRATION
+  USER_DISABLE
+  USER_ENABLE
+  ROLE_CHANGE
+  RECORD_DISABLE
+  AID_APPROVAL
+  LOAN_APPROVAL
+}
+
+enum ReviewDecision {
+  KEEP
+  PROMOTE
+  DEMOTE
+  DISABLE
+  REPLACE
+  EXTEND
+}
+
+enum AuditOutcome {
+  SUCCESS
+  FAILURE
+  DENIED
+}
+
+enum FileScanStatus {
+  PENDING
+  CLEAN
+  INFECTED
+  QUARANTINED
+  FAILED
+}
+
+enum RetentionAction {
+  ANONYMIZE
+  DELETE
+  ARCHIVE
+}
+
+enum SettingValueType {
+  STRING
+  NUMBER
+  BOOLEAN
+  JSON
+}
+
+// ======================================================
+// ROLE AND PERMISSION
+// ======================================================
+
+model Role {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  description String?
+  isSystem    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  users           User[]
+  rolePermissions RolePermission[]
+}
+
+model Permission {
+  id          Int      @id @default(autoincrement())
+  code        String   @unique
+  module      String
+  action      String
+  description String?
+  createdAt   DateTime @default(now())
+
+  rolePermissions RolePermission[]
+
+  @@index([module])
+  @@index([action])
+}
+
+model RolePermission {
+  id           Int @id @default(autoincrement())
+  roleId       Int
+  permissionId Int
+
+  role       Role       @relation(fields: [roleId], references: [id])
+  permission Permission @relation(fields: [permissionId], references: [id])
+
+  @@unique([roleId, permissionId])
+  @@index([roleId])
+  @@index([permissionId])
+}
+
+// ======================================================
+// USER
+// ======================================================
+
+model User {
+  id           Int     @id @default(autoincrement())
+  userCode     String  @unique
+  fullName     String
+  email        String  @unique
+  phone        String?
+  passwordHash String
+
+  roleId   Int
+  status   UserStatus @default(PENDING)
+  isActive Boolean    @default(false)
+
+  approvedById Int?
+  approvedAt   DateTime?
+
+  joinedAt     DateTime  @default(now())
+  lastReviewAt DateTime?
+  nextReviewAt DateTime?
+
+  failedLoginAttempts Int       @default(0)
+  lockedUntil         DateTime?
+  lastLoginAt         DateTime?
+  passwordChangedAt   DateTime?
+  mustChangePassword  Boolean   @default(true)
+
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  disabledAt     DateTime?
+  disabledById   Int?
+  disabledReason String?
+
+  anonymizedAt DateTime?
+
+  role Role @relation(fields: [roleId], references: [id])
+
+  approvedBy    User?  @relation("UserApproval", fields: [approvedById], references: [id])
+  approvedUsers User[] @relation("UserApproval")
+
+  disabledBy    User?  @relation("UserDisabledBy", fields: [disabledById], references: [id])
+  disabledUsers User[] @relation("UserDisabledBy")
+
+  requestedApprovals ApprovalRequest[] @relation("RequestedBy")
+  targetApprovals    ApprovalRequest[] @relation("TargetUser")
+  approvalActions    ApprovalAction[]  @relation("ApprovalActionApprover")
+
+  employmentReviews EmploymentReview[] @relation("ReviewedUser")
+  reviewsPerformed  EmploymentReview[] @relation("ReviewedBy")
+
+  auditLogs AuditLog[]
+  files     StoredFile[]
+
+  @@index([roleId])
+  @@index([status])
+  @@index([nextReviewAt])
+}
+
+// ======================================================
+// APPROVAL WORKFLOW
+// ======================================================
+model ApprovalRequest {
+  id                Int            @id @default(autoincrement())
+  type              ApprovalType
+  requestedById     Int
+  targetUserId      Int?
+  targetEntityType  String?        @db.VarChar(100)
+  targetEntityId    String?        @db.VarChar(100)
+  status            ApprovalStatus @default(PENDING)
+  reason            String
+  requiredApprovals Int            @default(1)
+  version           Int            @default(1)
+  expiresAt         DateTime?
+  completedAt       DateTime?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  requestedBy User             @relation("RequestedBy", fields: [requestedById], references: [id])
+  targetUser  User?            @relation("TargetUser", fields: [targetUserId], references: [id])
+  actions     ApprovalAction[]
+
+  @@index([status])
+  @@index([requestedById])
+  @@index([targetUserId])
+  @@index([targetEntityType, targetEntityId])
+}
+
+model ApprovalAction {
+  id                Int              @id @default(autoincrement())
+  approvalRequestId Int
+  approverId        Int
+  decision          ApprovalDecision
+  comment           String?
+  createdAt         DateTime         @default(now())
+
+  approvalRequest ApprovalRequest @relation(fields: [approvalRequestId], references: [id])
+  approver        User            @relation("ApprovalActionApprover", fields: [approverId], references: [id])
+
+  @@unique([approvalRequestId, approverId])
+  @@index([approvalRequestId])
+  @@index([approverId])
+}
+
+// ======================================================
+// EMPLOYMENT REVIEW
+// ======================================================
+
+model EmploymentReview {
+  id             Int             @id @default(autoincrement())
+  userId         Int
+  reviewedById   Int?
+  dueDate        DateTime
+  notificationAt DateTime?
+  reviewedAt     DateTime?
+  decision       ReviewDecision?
+  reason         String?
+  previousRoleId Int?
+  newRoleId      Int?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  user       User  @relation("ReviewedUser", fields: [userId], references: [id])
+  reviewedBy User? @relation("ReviewedBy", fields: [reviewedById], references: [id])
+
+  @@index([userId])
+  @@index([reviewedById])
+  @@index([dueDate])
+  @@index([decision])
+}
+
+// ======================================================
+// AUDIT LOG
+// ======================================================
+
+model AuditLog {
+  id         BigInt       @id @default(autoincrement())
+  eventId    String       @unique
+  actorId    Int?
+  actorRole  String?
+  action     String
+  module     String
+  entityType String?
+  entityId   String?
+  outcome    AuditOutcome
+
+  oldValue Json?
+  newValue Json?
+  reason   String?
+
+  ipAddress        String?
+  userAgent        String?
+  sessionId        String?
+  requestId        String?
+  correlationId    String?
+  errorCode        String?
+  errorDescription String?
+
+  createdAt DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id])
+
+  @@index([actorId])
+  @@index([action])
+  @@index([module])
+  @@index([outcome])
+  @@index([createdAt])
+}
+
+// ======================================================
+// DATA RETENTION
+// ======================================================
+
+model DataRetentionPolicy {
+  id              Int             @id @default(autoincrement())
+  dataCategory    String          @unique
+  retentionMonths Int
+  action          RetentionAction
+  legalHold       Boolean         @default(false)
+  description     String?
+  isActive        Boolean         @default(true)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+}
+
+// ======================================================
+// FILE STORAGE
+// ======================================================
+
+model StoredFile {
+  id               Int            @id @default(autoincrement())
+  ownerId          Int?
+  entityType       String         @db.VarChar(100)
+  entityId         String         @db.VarChar(100)
+  originalName     String
+  storedName       String         @unique
+  storagePath      String
+  mimeType         String
+  extension        String
+  sizeBytes        BigInt
+  checksum         String?
+  scanStatus       FileScanStatus @default(PENDING)
+  quarantineReason String?
+  uploadedAt       DateTime       @default(now())
+  deletedAt        DateTime?
+
+  owner User? @relation(fields: [ownerId], references: [id])
+
+  @@index([ownerId])
+  @@index([entityType, entityId])
+  @@index([scanStatus])
+}
+
+// ======================================================
+// SYSTEM SETTINGS
+// ======================================================
+
+model SystemSetting {
+  id          Int              @id @default(autoincrement())
+  key         String           @unique
+  value       String
+  valueType   SettingValueType
+  category    String
+  description String?
+  isSensitive Boolean          @default(false)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([category])
+}
