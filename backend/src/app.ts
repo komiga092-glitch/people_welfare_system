@@ -5,6 +5,7 @@ import morgan from "morgan";
 
 import authRouter from "./routes/auth.routes.js";
 import userRoutes from "./routes/user.routes.js";
+import personRoutes from "./routes/person.routes.js";
 
 import {
   errorHandler,
@@ -49,6 +50,7 @@ app.get("/api/health", (_req, res) => {
 
 app.use("/api/auth", authRouter);
 app.use("/api/users", userRoutes);
+app.use("/api/persons", personRoutes);
 
 /*
  * Routes அனைத்திற்கும் பிறகு மட்டும்

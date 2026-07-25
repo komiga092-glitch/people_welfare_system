@@ -65,3 +65,25 @@ export const SettingValueType = {
     BOOLEAN: 'BOOLEAN',
     JSON: 'JSON'
 };
+export const PersonStatus = {
+    ACTIVE: 'ACTIVE',
+    INACTIVE: 'INACTIVE',
+    DISABLED: 'DISABLED'
+};
+export const AidRequestStatus = {
+    PENDING: 'PENDING',
+    UNDER_REVIEW: 'UNDER_REVIEW',
+    APPROVED: 'APPROVED',
+    REJECTED: 'REJECTED',
+    CANCELLED: 'CANCELLED',
+    COMPLETED: 'COMPLETED'
+};
+export const AidType = {
+    FINANCIAL: 'FINANCIAL',
+    MEDICAL: 'MEDICAL',
+    EDUCATION: 'EDUCATION',
+    FOOD: 'FOOD',
+    HOUSING: 'HOUSING',
+    EMERGENCY: 'EMERGENCY',
+    OTHER: 'OTHER'
+};

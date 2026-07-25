@@ -80,6 +80,31 @@ enum SettingValueType {
   JSON
 }
 
+enum PersonStatus {
+  ACTIVE
+  INACTIVE
+  DISABLED
+}
+
+enum AidRequestStatus {
+  PENDING
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  CANCELLED
+  COMPLETED
+}
+
+enum AidType {
+  FINANCIAL
+  MEDICAL
+  EDUCATION
+  FOOD
+  HOUSING
+  EMERGENCY
+  OTHER
+}
+
 // ======================================================
 // ROLE AND PERMISSION
 // ======================================================
@@ -178,14 +203,69 @@ model User {
   auditLogs AuditLog[]
   files     StoredFile[]
 
+  registeredPersons Person[] @relation("PersonRegisteredBy")
+  disabledPersons   Person[] @relation("PersonDisabledBy")
+
+  aidRequestsCreated  AidRequest[] @relation("AidRequestedBy")
+  aidRequestsReviewed AidRequest[] @relation("AidReviewedBy")
+
   @@index([roleId])
   @@index([status])
   @@index([nextReviewAt])
 }
 
 // ======================================================
+// PERSON MANAGEMENT
+// ======================================================
+
+model Person {
+  id Int @id @default(autoincrement())
+
+  personCode String  @unique
+  fullName   String
+  email      String? @unique
+  phone      String?
+
+  nic         String?   @unique
+  gender      String?
+  dateOfBirth DateTime?
+
+  address  String?
+  city     String?
+  district String?
+  country  String  @default("Sri Lanka")
+
+  occupation    String?
+  monthlyIncome Decimal? @db.Decimal(12, 2)
+
+  status   PersonStatus @default(ACTIVE)
+  isActive Boolean      @default(true)
+
+  registeredById Int
+
+  disabledAt     DateTime?
+  disabledById   Int?
+  disabledReason String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  registeredBy User  @relation("PersonRegisteredBy", fields: [registeredById], references: [id])
+  disabledBy   User? @relation("PersonDisabledBy", fields: [disabledById], references: [id])
+
+  aidRequests AidRequest[]
+
+  @@index([registeredById])
+  @@index([disabledById])
+  @@index([fullName])
+  @@index([phone])
+  @@index([status])
+}
+
+// ======================================================
 // APPROVAL WORKFLOW
 // ======================================================
+
 model ApprovalRequest {
   id                Int            @id @default(autoincrement())
   type              ApprovalType
@@ -353,4 +433,45 @@ model SystemSetting {
   updatedAt   DateTime         @updatedAt
 
   @@index([category])
+}
+
+model AidRequest {
+  id Int @id @default(autoincrement())
+
+  requestCode String @unique
+
+  personId Int
+  aidType  AidType
+
+  title       String
+  description String
+
+  requestedAmount Decimal? @db.Decimal(12, 2)
+  approvedAmount  Decimal? @db.Decimal(12, 2)
+
+  status AidRequestStatus @default(PENDING)
+
+  requestedById Int
+  reviewedById  Int?
+
+  reviewComment String?
+  reviewedAt    DateTime?
+
+  completedAt  DateTime?
+  cancelledAt  DateTime?
+  cancelReason String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  person      Person @relation(fields: [personId], references: [id])
+  requestedBy User   @relation("AidRequestedBy", fields: [requestedById], references: [id])
+  reviewedBy  User?  @relation("AidReviewedBy", fields: [reviewedById], references: [id])
+
+  @@index([personId])
+  @@index([requestedById])
+  @@index([reviewedById])
+  @@index([status])
+  @@index([aidType])
+  @@index([createdAt])
 }

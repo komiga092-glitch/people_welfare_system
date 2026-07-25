@@ -43,13 +43,15 @@ export const ModelName = {
     Permission: 'Permission',
     RolePermission: 'RolePermission',
     User: 'User',
+    Person: 'Person',
     ApprovalRequest: 'ApprovalRequest',
     ApprovalAction: 'ApprovalAction',
     EmploymentReview: 'EmploymentReview',
     AuditLog: 'AuditLog',
     DataRetentionPolicy: 'DataRetentionPolicy',
     StoredFile: 'StoredFile',
-    SystemSetting: 'SystemSetting'
+    SystemSetting: 'SystemSetting',
+    AidRequest: 'AidRequest'
 };
 /*
  * Enums
@@ -107,6 +109,30 @@ export const UserScalarFieldEnum = {
     disabledById: 'disabledById',
     disabledReason: 'disabledReason',
     anonymizedAt: 'anonymizedAt'
+};
+export const PersonScalarFieldEnum = {
+    id: 'id',
+    personCode: 'personCode',
+    fullName: 'fullName',
+    email: 'email',
+    phone: 'phone',
+    nic: 'nic',
+    gender: 'gender',
+    dateOfBirth: 'dateOfBirth',
+    address: 'address',
+    city: 'city',
+    district: 'district',
+    country: 'country',
+    occupation: 'occupation',
+    monthlyIncome: 'monthlyIncome',
+    status: 'status',
+    isActive: 'isActive',
+    registeredById: 'registeredById',
+    disabledAt: 'disabledAt',
+    disabledById: 'disabledById',
+    disabledReason: 'disabledReason',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
 };
 export const ApprovalRequestScalarFieldEnum = {
     id: 'id',
@@ -207,6 +233,26 @@ export const SystemSettingScalarFieldEnum = {
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
 };
+export const AidRequestScalarFieldEnum = {
+    id: 'id',
+    requestCode: 'requestCode',
+    personId: 'personId',
+    aidType: 'aidType',
+    title: 'title',
+    description: 'description',
+    requestedAmount: 'requestedAmount',
+    approvedAmount: 'approvedAmount',
+    status: 'status',
+    requestedById: 'requestedById',
+    reviewedById: 'reviewedById',
+    reviewComment: 'reviewComment',
+    reviewedAt: 'reviewedAt',
+    completedAt: 'completedAt',
+    cancelledAt: 'cancelledAt',
+    cancelReason: 'cancelReason',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
 export const SortOrder = {
     asc: 'asc',
     desc: 'desc'
@@ -235,6 +281,20 @@ export const UserOrderByRelevanceFieldEnum = {
     email: 'email',
     phone: 'phone',
     passwordHash: 'passwordHash',
+    disabledReason: 'disabledReason'
+};
+export const PersonOrderByRelevanceFieldEnum = {
+    personCode: 'personCode',
+    fullName: 'fullName',
+    email: 'email',
+    phone: 'phone',
+    nic: 'nic',
+    gender: 'gender',
+    address: 'address',
+    city: 'city',
+    district: 'district',
+    country: 'country',
+    occupation: 'occupation',
     disabledReason: 'disabledReason'
 };
 export const ApprovalRequestOrderByRelevanceFieldEnum = {
@@ -293,4 +353,11 @@ export const SystemSettingOrderByRelevanceFieldEnum = {
     value: 'value',
     category: 'category',
     description: 'description'
+};
+export const AidRequestOrderByRelevanceFieldEnum = {
+    requestCode: 'requestCode',
+    title: 'title',
+    description: 'description',
+    reviewComment: 'reviewComment',
+    cancelReason: 'cancelReason'
 };
