@@ -6,6 +6,7 @@ import morgan from "morgan";
 import authRouter from "./routes/auth.routes.js";
 import userRoutes from "./routes/user.routes.js";
 import personRoutes from "./routes/person.routes.js";
+import aidRequestRoutes from "./routes/aid-request.routes.js";
 
 import {
   errorHandler,
@@ -51,7 +52,7 @@ app.get("/api/health", (_req, res) => {
 app.use("/api/auth", authRouter);
 app.use("/api/users", userRoutes);
 app.use("/api/persons", personRoutes);
-
+app.use("/api/aid-requests", aidRequestRoutes);
 /*
  * Routes அனைத்திற்கும் பிறகு மட்டும்
  * notFound மற்றும் error handlers வர வேண்டும்.

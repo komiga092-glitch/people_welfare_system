@@ -87,3 +87,12 @@ export const AidType = {
     EMERGENCY: 'EMERGENCY',
     OTHER: 'OTHER'
 };
+export const DonorType = {
+    INDIVIDUAL: 'INDIVIDUAL',
+    ORGANIZATION: 'ORGANIZATION'
+};
+export const DonorStatus = {
+    ACTIVE: 'ACTIVE',
+    INACTIVE: 'INACTIVE',
+    DISABLED: 'DISABLED'
+};

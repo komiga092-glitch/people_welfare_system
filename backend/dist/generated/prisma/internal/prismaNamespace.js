@@ -79,7 +79,8 @@ export const ModelName = {
     DataRetentionPolicy: 'DataRetentionPolicy',
     StoredFile: 'StoredFile',
     SystemSetting: 'SystemSetting',
-    AidRequest: 'AidRequest'
+    AidRequest: 'AidRequest',
+    Donor: 'Donor'
 };
 /**
  * Enums
@@ -281,6 +282,30 @@ export const AidRequestScalarFieldEnum = {
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
 };
+export const DonorScalarFieldEnum = {
+    id: 'id',
+    donorCode: 'donorCode',
+    donorType: 'donorType',
+    fullName: 'fullName',
+    organizationName: 'organizationName',
+    contactPerson: 'contactPerson',
+    email: 'email',
+    phone: 'phone',
+    nic: 'nic',
+    registrationNumber: 'registrationNumber',
+    address: 'address',
+    city: 'city',
+    district: 'district',
+    country: 'country',
+    status: 'status',
+    isActive: 'isActive',
+    registeredById: 'registeredById',
+    disabledById: 'disabledById',
+    disabledReason: 'disabledReason',
+    disabledAt: 'disabledAt',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
 export const SortOrder = {
     asc: 'asc',
     desc: 'desc'
@@ -388,5 +413,20 @@ export const AidRequestOrderByRelevanceFieldEnum = {
     description: 'description',
     reviewComment: 'reviewComment',
     cancelReason: 'cancelReason'
+};
+export const DonorOrderByRelevanceFieldEnum = {
+    donorCode: 'donorCode',
+    fullName: 'fullName',
+    organizationName: 'organizationName',
+    contactPerson: 'contactPerson',
+    email: 'email',
+    phone: 'phone',
+    nic: 'nic',
+    registrationNumber: 'registrationNumber',
+    address: 'address',
+    city: 'city',
+    district: 'district',
+    country: 'country',
+    disabledReason: 'disabledReason'
 };
 export const defineExtension = runtime.Extensions.defineExtension;
